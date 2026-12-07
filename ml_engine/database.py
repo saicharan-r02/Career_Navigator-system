@@ -12,7 +12,6 @@ engine=create_engine(DATABASE_URI,connect_args={"check_same_thread": False})
 SessionLocal=scoped_session(sessionmaker(autocommit=False,autoflush=False,bind=engine))
 Base=declarative_base()
 
-
 class Student(Base):
     __tablename__="students"
 
@@ -25,7 +24,6 @@ class Student(Base):
 
     assessments=relationship("CareerAssessment",back_populates="student",cascade="all,delete-orphan")
 
-
 class CareerAssessment(Base):
     __tablename__="career_assessments"
 
@@ -33,15 +31,13 @@ class CareerAssessment(Base):
     student_id = Column(Integer, ForeignKey("students.id"), nullable=False)
     predicted_role = Column(String(100), nullable=False)
     pillar_stats = Column(JSON, default=dict)
-    grades_snapshot = Column(JSON, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    student = relationship("Student", back_populates="assessments")
-    milestones = relationship("RoadmapMilestone", back_populates="assessment", cascade="all, delete-orphan")
-
+    grades_snapshot=Column(JSON, default=dict)
+    created_at=Column(DateTime, default=datetime.utcnow)
+    student=relationship("Student", back_populates="assessments")
+    milestones=relationship("RoadmapMilestone",back_populates="assessment",cascade="all,delete-orphan")
 
 class RoadmapMilestone(Base):
-    __tablename__ = "roadmap_milestones"
+    __tablename__="roadmap_milestones"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     assessment_id = Column(Integer, ForeignKey("career_assessments.id"), nullable=False)
@@ -53,11 +49,9 @@ class RoadmapMilestone(Base):
 
     assessment = relationship("CareerAssessment", back_populates="milestones")
 
-
 def init_db():
     Base.metadata.create_all(bind=engine)
     print(f"[OK] Career Navigator database initialized at: {DB_PATH}")
-
 
 def save_student_assessment(
     email: str,
@@ -69,7 +63,6 @@ def save_student_assessment(
     pillar_stats: Dict[str, float],
     roadmap: List[str]
 ) -> int:
-    """Saves student profile, academic assessment, and seeds interactive roadmap tasks."""
     session = SessionLocal()
     try:
         student = session.query(Student).filter(Student.email == email).first()
@@ -160,7 +153,6 @@ def get_student_profile_and_history(email: str) -> Optional[Dict[str, Any]]:
     finally:
         session.close()
 
-
 def toggle_roadmap_milestone(milestone_id: int, is_completed: bool) -> bool:
     session = SessionLocal()
     try:
@@ -177,7 +169,6 @@ def toggle_roadmap_milestone(milestone_id: int, is_completed: bool) -> bool:
         raise e
     finally:
         session.close()
-
 
 def get_platform_analytics() -> Dict[str, Any]:
     """Generates aggregate career trend statistics across all student assessments."""
@@ -220,7 +211,6 @@ def get_platform_analytics() -> Dict[str, Any]:
         }
     finally:
         session.close()
-
 
 if __name__ == "__main__":
     init_db()
