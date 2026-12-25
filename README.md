@@ -2,6 +2,11 @@
 
 Career Navigator turns an engineering student's grades into a landscape. Each skill area is a mountain whose height is the student's average in it, and each career role is a flag. The page draws a trail to the role the results resemble most, shows the six-phase roadmap as camps on a climb, and exports it as a PDF.
 
+## Live app and demo
+
+- **Live application:** [Open Career Navigator](https://career-navigator-system.vercel.app/)
+- **Working demo and sample output:** [Watch the recorded walkthrough (MP4)](docs/demo/career-navigator-demo.mp4)
+
 ![The map](docs/screenshots/01-home.png)
 
 | Grades raise the land | A role's shape laid over it |
