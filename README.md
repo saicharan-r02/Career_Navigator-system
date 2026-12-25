@@ -5,7 +5,8 @@ Career Navigator turns an engineering student's grades into a landscape. Each sk
 ## Live app and demo
 
 - **Live application:** [Open Career Navigator](https://career-navigator-system.vercel.app/)
-- **Working demo and sample output:** [Watch the recorded walkthrough (MP4)](docs/demo/career-navigator-demo.mp4)
+- **Working demo and sample output:** 
+![Watch the recorded walkthrough (MP4)](docs/demo/Career-Navigator-new-design.mp4)
 
 ![The map](docs/screenshots/01-home.png)
 
