@@ -1,6 +1,3 @@
-"""Role descriptions and the six-phase roadmaps, one per role."""
-
-# name: (slug, what the job is, in one plain sentence)
 ROLE_INFO = {
     'Full Stack Web Engineer (MERN/Next.js)': ('full-stack-web', 'Builds web products end to end: the screens, the server behind them and the database.'),
     'Data Scientist & Analytics Lead': ('data-science', 'Turns raw records into answers people can act on, with statistics, models and clear charts.'),
@@ -108,7 +105,6 @@ ROADMAPS = {
 
 
 def parse_phase(text):
-    """'Phase 1: Title\n - item\n - Milestone: ...' as structured data."""
     lines = [line.strip() for line in text.split('\n') if line.strip()]
     head = lines[0]
     title = head.split(':', 1)[1].strip() if head.startswith('Phase ') and ':' in head else head

@@ -177,7 +177,6 @@ def toggle_roadmap_milestone(milestone_id: int, is_completed: bool) -> bool:
         session.close()
 
 def get_platform_analytics() -> Dict[str, Any]:
-    """Generates aggregate career trend statistics across all student assessments."""
     session = SessionLocal()
     try:
         total_students = session.query(func.count(Student.id)).scalar() or 0

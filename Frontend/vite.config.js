@@ -3,12 +3,11 @@ import react from '@vitejs/plugin-react'
 
 const API = 'http://127.0.0.1:5000'
 
-// The API takes a few seconds longer to start than the page. Hold the page back until the
-// API answers, so the first request does not fail with a 502.
+// Wait for API readiness to avoid first-load 502s.
 const waitForApi = () => ({
   name: 'wait-for-api',
   async configureServer() {
-    if (process.env.VITEST || process.env.VERCEL) return // tests and Vercel do not use port 5000
+    if (process.env.VITEST || process.env.VERCEL) return // Tests and Vercel do not run the local API.
     for (let tries = 0; tries < 60; tries++) {
       try {
         await fetch(`${API}/healthz`)

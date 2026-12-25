@@ -1,5 +1,3 @@
-"""Run the development server:  python ml_engine/predict_logic.py"""
-
 import logging
 import os
 

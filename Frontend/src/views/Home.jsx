@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import Land, { reducedMotion } from '../components/Land.jsx'
 import { useFlags } from '../lib/useFlags.js'
 
-// where the island sits: beside the headline on wide screens, above it on phones
 const centre = (w) => (w > 900 ? { x: 0.69, y: 0.57, size: 1.04 } : { x: 0.5, y: 0.56, size: 1.02 })
 
 export default function Home({ roles, saved, count }) {

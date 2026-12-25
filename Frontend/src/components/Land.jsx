@@ -3,7 +3,6 @@ import { MapCanvas } from '../map/MapCanvas.js'
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-/** The canvas map. `data` is handed to the drawing engine whenever it changes. */
 export default function Land({ data, onPick, centre, label, className = '' }) {
   const canvas = useRef(null)
   const map = useRef(null)
@@ -29,7 +28,7 @@ export default function Land({ data, onPick, centre, label, className = '' }) {
     const observer = new ResizeObserver(() => live.resize())
     observer.observe(element)
     live.set(latest.current)
-    // labels are measured with the page font, so draw again once it has loaded
+    // Redraw after web fonts load so labels use their final metrics.
     document.fonts?.ready.then(() => live.wake())
     return () => {
       observer.disconnect()

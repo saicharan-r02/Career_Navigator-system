@@ -29,8 +29,6 @@ PAGE_POLICY = (
 
 
 class RateLimiter:
-    """A fixed one-minute window per client, held in this process."""
-
     def __init__(self, per_minute):
         self.per_minute = per_minute
         self._hits = {}
@@ -68,7 +66,6 @@ def fail(message, status):
 
 
 def read_submission(payload):
-    """Validate the request body. Returns (data, None) or (None, message)."""
     if not isinstance(payload, dict):
         return None, "Send a JSON object"
     branch = payload.get("branch")
@@ -106,8 +103,7 @@ def create_app(config=None):
 
     app = Flask(__name__, static_folder=None)
     app.config.update(settings, MAX_CONTENT_LENGTH=64 * 1024)
-    # Behind a hosting proxy every request looks like it comes from the proxy, which would
-    # make one visitor's requests count against everybody. Trust its X-Forwarded-For.
+    # Trust forwarded client IPs; otherwise every visitor shares one rate-limit bucket.
     if settings["TRUSTED_PROXIES"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=settings["TRUSTED_PROXIES"])
     origins = [o.strip() for o in settings["ALLOWED_ORIGINS"].split(",") if o.strip()]
@@ -116,7 +112,7 @@ def create_app(config=None):
     database.init_db()
 
     def require_admin():
-        """Stored records are private: these routes stay off until ADMIN_TOKEN is set."""
+        """Keep stored-record routes private unless configured."""
         token = app.config["ADMIN_TOKEN"]
         if not token:
             return fail("Not found", 404)
@@ -154,7 +150,6 @@ def create_app(config=None):
 
     @app.post("/api/areas")
     def areas():
-        """Which skill area each subject counts towards, so the page can draw grades as they are typed."""
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             data = {}
@@ -169,7 +164,7 @@ def create_app(config=None):
         return jsonify({"areas": {s: classify_subject(s, branch) for s in subjects}})
 
     @app.post("/api/predict")
-    @app.post("/predict")  # the address the first version used
+    @app.post("/predict")  # Keep the original route as an alias.
     def predict():
         if not limiter.allow(request.remote_addr or "unknown"):
             response = jsonify({"error": "Too many requests. Try again in a minute."})
@@ -182,7 +177,7 @@ def create_app(config=None):
         result = predict_career(data)
         if "error" in result:
             return jsonify(result), 400
-        # A record is kept only when the student supplies an email address.
+        # Store assessment data only when the student opts in with an email.
         if data["email"]:
             try:
                 database.save_student_assessment(

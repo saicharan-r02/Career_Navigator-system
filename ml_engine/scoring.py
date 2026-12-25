@@ -27,7 +27,6 @@ _CS_ROLES = [
     'Generative AI & LLM Engineer', 'Quantitative Analyst', 'IoT & Robotics Systems Architect',
 ]
 
-# Roles each branch can be matched to. Edit this table to change what a branch can get.
 ROLES_BY_BRANCH = {
     'CSE': _CS_ROLES,
     'CSE AI-ML': _CS_ROLES,
@@ -40,8 +39,7 @@ ROLES_BY_BRANCH = {
               'Data Scientist & Analytics Lead', 'Quantitative Analyst'],
 }
 
-# The two "core" pillars follow the branch: fluid mechanics is a civil subject for a
-# Civil student and a mechanical subject for a Mechanical student.
+# Resolve shared fluid-mechanics subjects using the student's branch.
 _BRANCH_CORE = {'Civil': 'civil_core', 'Mechanical': 'mechanical_core'}
 
 _LAB_WORD = re.compile(r"\b(laboratory|lab)\b")
@@ -57,7 +55,6 @@ _PATTERNS = [(pillar, kw, re.compile(r"(?<![a-z0-9])" + re.escape(kw))) for pill
 
 
 def classify_subject(name, branch=None):
-    """Return the pillar a subject belongs to, or None if it carries no skill signal."""
     s = _normalize(name)
     best, best_len = None, 0
     for pillar, kw, rx in _PATTERNS:
@@ -69,7 +66,7 @@ def classify_subject(name, branch=None):
     return best
 
 
-# The hand-written example profiles the matcher learns from, one column per profile.
+# Hand-written example profiles used to train the matcher.
 TRAINING = {
     'coding':          [95, 85, 40, 30, 60, 50, 80, 20, 15, 10, 90, 45, 30, 95],
     'math':            [90, 80, 50, 40, 95, 60, 60, 75, 85, 70, 60, 50, 40, 95],
@@ -100,7 +97,6 @@ TRAINING = {
 
 
 def role_profiles():
-    """The average example profile of each role, as scores out of 100 per skill area."""
     d = pd.DataFrame(TRAINING)
     return {role: {f: round(float(v), 1) for f, v in row.items()} for role, row in d.groupby('target')[FEATURES].mean().iterrows()}
 
@@ -116,7 +112,6 @@ GLOBAL_MODEL = train_m()
 
 
 def grade_points(grade):
-    """Grade point for '10', 9, 'A+' and so on. Raises ValueError for anything else."""
     text = str(grade).strip()
     if text.isdigit() and 0 <= int(text) <= 10:
         return int(text)
@@ -126,7 +121,6 @@ def grade_points(grade):
 
 
 def rank_roles(stats, branch=None):
-    """Roles allowed for the branch, most similar first, with their share of the forest's vote."""
     x = pd.DataFrame([[stats[p] for p in FEATURES]], columns=FEATURES)
     proba = GLOBAL_MODEL.predict_proba(x)[0]
     allowed = set(ROLES_BY_BRANCH.get(branch or "", GLOBAL_MODEL.classes_))

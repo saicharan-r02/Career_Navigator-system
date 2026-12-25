@@ -1,4 +1,3 @@
-"""Run from the repository root:  python -m pytest ml_engine -q"""
 import json
 import re
 import sys
@@ -17,7 +16,6 @@ SYLLABUS_JS = Path(__file__).resolve().parent.parent / "Frontend" / "src" / "dat
 
 
 def syllabus_by_branch():
-    """Read the branch -> semester -> subjects table out of syllabus.js."""
     text = SYLLABUS_JS.read_text(encoding="utf-8")
     text = text[text.index("BRANCH_SYLLABUS"):]
     out, branch = {}, None

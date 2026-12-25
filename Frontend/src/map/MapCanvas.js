@@ -1,11 +1,6 @@
 import { AREAS, PEAKS, heightAt, project } from './terrain.js'
 import { SKILL_LABELS } from '../lib/roles.js'
 
-/*
-  Draws the skill land on a canvas: coloured by height like a survey map, with contour
-  lines, flags for roles and a trail to the matched one. Drag to turn it.
-*/
-
 const N = 68
 const SEA = 0.07
 const BANDS = [
@@ -22,7 +17,6 @@ const FLAG = '#e4572e'
 
 const band = (h) => BANDS.findIndex(([limit]) => h < limit)
 
-/** The part of a cell that stands above the waterline, as screen points. */
 function aboveSea(c) {
   const out = []
   for (let e = 0; e < 4; e++) {
@@ -125,7 +119,7 @@ export class MapCanvas {
     }
   }
 
-  // the browser took the touch over to scroll the page: that is not a tap
+  // Ignore canceled drags when the browser takes over scrolling.
   cancel = () => {
     this.drag = null
   }
@@ -182,7 +176,7 @@ export class MapCanvas {
     }
     const at = (i, j) => points[j * (N + 1) + i]
 
-    // the sea is one smooth disc; land is drawn over it, cut exactly at the waterline
+    // Draw the sea first and clip land cells at its waterline.
     ctx.fillStyle = 'rgb(172,212,220)'
     ctx.beginPath()
     ctx.ellipse(view.cx, view.cy, view.scale * 0.99, view.scale * 0.99 * 0.56, 0, 0, Math.PI * 2)
@@ -200,7 +194,7 @@ export class MapCanvas {
 
     for (const { c } of cells) {
       const h = (c[0].h + c[1].h + c[2].h + c[3].h) / 4
-      // light from the north-west
+      // Shade slopes as if light comes from the northwest.
       const slope = (c[0].h - c[1].h + (c[0].h - c[3].h)) * 4.6
       const light = Math.max(0.72, Math.min(1.16, 1 - slope))
       const [r, g, b] = BANDS[Math.max(1, band(h))][1]
@@ -228,7 +222,6 @@ export class MapCanvas {
     this.drawNames()
   }
 
-  /** Where a height line crosses this cell, draw it. */
   contour(c) {
     const { ctx } = this
     for (let k = 1; k < 6; k++) {
@@ -251,7 +244,6 @@ export class MapCanvas {
     }
   }
 
-  /** The shape a role asks for, as a wire net over the land. */
   drawGhost(scores, view) {
     const { ctx } = this
     ctx.save()
@@ -287,7 +279,7 @@ export class MapCanvas {
     const { ctx, data } = this
     const flag = data.flags.find((f) => f.slug === data.focus)
     if (!flag) return
-    // base camp is on whichever shore faces the reader
+    // Start the trail at the shore facing the viewer.
     const base = { x: Math.sin(this.turn) * 0.93, y: Math.cos(this.turn) * 0.93 }
     const dx = flag.x - base.x
     const dy = flag.y - base.y
@@ -355,7 +347,7 @@ export class MapCanvas {
     }
   }
 
-  /** Flag names go on last so nothing covers them: the chosen one, and the one under the pointer. */
+  /** Draw labels last to keep them visible. */
   drawNames() {
     for (const hit of this.hits) {
       if (hit.slug === this.data.focus) this.tag(hit.name, ...hit.tip, true)

@@ -41,7 +41,7 @@ export default function App() {
   useEffect(() => save('done', done), [done])
 
   const onResult = (next) => {
-    // a different role means a different roadmap, so earlier ticks no longer apply
+    // Reset milestone ticks when the predicted role changes.
     if (next.result.prediction !== saved?.result.prediction) setDone({})
     setSaved(next)
     window.location.hash = '#/road'

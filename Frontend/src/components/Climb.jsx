@@ -6,7 +6,6 @@ const climbed = (done, count) => {
   return n
 }
 
-/** The roadmap as a mountain to climb: one camp per phase, higher is later. */
 export default function Climb({ phases, done = null, onToggle }) {
   const [open, setOpen] = useState(() => (done ? Math.min(climbed(done, phases.length), phases.length - 1) : 0))
   const camps = phases.map((_, i) => ({

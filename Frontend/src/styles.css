@@ -58,7 +58,6 @@ main:focus { outline: none; }
 .turns { position: absolute; right: 14px; top: 14px; display: flex; gap: 6px; z-index: 2; }
 .turns button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font-size: 1.15rem; line-height: 1; }
 
-/* faint survey grid over the sea */
 .hero, .survey-map { background-image: linear-gradient(rgba(19, 42, 34, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(19, 42, 34, 0.07) 1px, transparent 1px); background-size: 64px 64px; }
 .hero { position: relative; height: calc(100svh - 62px); min-height: 620px; border-bottom: 2px solid var(--ink); }
 .hero > .land { position: absolute; inset: 0; }

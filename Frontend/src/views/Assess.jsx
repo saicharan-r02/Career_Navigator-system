@@ -27,7 +27,6 @@ export default function Assess({ initialBranch, roles, onResult }) {
 
   const groups = useMemo(() => groupsFor(branch, year), [branch, year])
 
-  // ask the server once per programme which mountain each subject belongs to
   useEffect(() => {
     let current = true
     const names = buildPayload(groups, Object.fromEntries(groups.flatMap((g) => g.subjects.map((s) => [keyOf(g.sem, s), '1']))))

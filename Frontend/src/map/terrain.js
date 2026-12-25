@@ -1,9 +1,5 @@
-// The maths of the skill land: each skill area is a mountain whose height is its score.
-// Coordinates run from -1 to 1 across the map. Kept free of drawing code so it can be tested.
-
 export const AREAS = ['coding', 'systems', 'math', 'science', 'theory', 'design', 'mechanical_core', 'civil_core', 'hardware']
 
-/** Where each skill's mountain stands: evenly around the map, related skills side by side. */
 export const PEAKS = Object.fromEntries(
   AREAS.map((area, i) => {
     const angle = (i / AREAS.length) * Math.PI * 2 - Math.PI / 2
@@ -13,7 +9,6 @@ export const PEAKS = Object.fromEntries(
 
 const SPREAD = 2 * 0.19 ** 2
 
-/** Land height at a point, 0 (sea) to about 1 (a full-marks summit). */
 export function heightAt(x, y, scores) {
   let sum = 0
   for (const area of AREAS) {
@@ -23,13 +18,11 @@ export function heightAt(x, y, scores) {
     const bump = (score / 100) ** 1.7 * Math.exp(-((x - peak.x) ** 2 + (y - peak.y) ** 2) / SPREAD)
     sum += bump ** 3
   }
-  // a little roughness, fading out at the edge so the sea stays flat
   const rough = 0.022 * (Math.sin(x * 13 + y * 5) * Math.cos(y * 11 - x * 7) + 1)
   const shore = Math.max(0, 1 - (x * x + y * y) ** 2)
   return (Math.cbrt(sum) + rough) * shore
 }
 
-/** Mean grade point x 10 per skill area: the same rule the server uses. */
 export function areaScores(areas, grades) {
   const totals = {}
   for (const [subject, grade] of Object.entries(grades)) {
@@ -42,7 +35,7 @@ export function areaScores(areas, grades) {
   return Object.fromEntries(Object.entries(totals).map(([area, [sum, n]]) => [area, sum / n]))
 }
 
-/** Each role's flag stands between the mountains its profile leans on, never on top of another. */
+/** Keep role flags from overlapping. */
 export function flagSpots(roles) {
   const spots = roles.map((role) => {
     let x = 0
@@ -68,7 +61,7 @@ export function flagSpots(roles) {
         if (d >= gap) continue
         const push = (gap - d) / 2
         if (d < 1e-4) {
-          // on top of each other: any direction will do, but it must differ per pair
+          // Separate coincident flags using a pair-specific direction.
           dx = Math.cos(i + j)
           dy = Math.sin(i + j)
           d = 1
@@ -83,7 +76,6 @@ export function flagSpots(roles) {
   return Object.fromEntries(spots.map((s) => [s.slug, { x: s.x, y: s.y }]))
 }
 
-/** Turn a map point and height into screen position. `depth` grows towards the viewer. */
 export function project(x, y, h, view) {
   const cos = Math.cos(view.turn)
   const sin = Math.sin(view.turn)

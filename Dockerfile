@@ -1,4 +1,3 @@
-# Build the page
 FROM node:22-slim AS web
 WORKDIR /web
 COPY Frontend/package.json Frontend/package-lock.json ./
@@ -6,7 +5,6 @@ RUN npm ci
 COPY Frontend/ ./
 RUN npm run build
 
-# Serve the page and the API from one small image
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATABASE_PATH=/data/career_navigator.db
 WORKDIR /app
@@ -19,5 +17,5 @@ USER app
 EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=4s --start-period=30s \
   CMD python -c "import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.getenv('PORT','5000'))"
-# one worker so the in-memory rate limit is counted in one place
+# One worker keeps the in-memory rate limit accurate.
 CMD ["sh", "-c", "exec gunicorn --chdir ml_engine --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 8 'api:create_app()'"]

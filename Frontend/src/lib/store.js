@@ -14,6 +14,6 @@ export function save(name, value, storage = globalThis.localStorage) {
     if (value === null) storage.removeItem(PREFIX + name)
     else storage.setItem(PREFIX + name, JSON.stringify(value))
   } catch {
-    // storage blocked or full: the app still works for this visit
+    // Storage can be unavailable or full.
   }
 }

@@ -26,8 +26,7 @@ export const groupsFor = (branch, yearSem) =>
     .filter((sem) => BRANCH_SYLLABUS[branch]?.[sem])
     .map((sem) => ({ sem, subjects: BRANCH_SYLLABUS[branch][sem] }))
 
-// Grades are sent keyed by subject name. A name that repeats within a branch gets
-// its semester added so neither entry overwrites the other.
+// Qualify repeated subject names with their semester so grades stay separate.
 export function buildPayload(groups, entered) {
   const payload = {}
   for (const { sem, subjects } of groups) {
@@ -57,7 +56,6 @@ export function summarise(groups, entered) {
   return { total, graded, average: graded ? points / graded : 0 }
 }
 
-/** Give every ungraded subject of one semester the same grade. */
 export function fillBlanks(entered, group, value) {
   const next = { ...entered }
   for (const subject of group.subjects) next[keyOf(group.sem, subject)] ||= value
