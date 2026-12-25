@@ -1,195 +1,109 @@
-# 🧭 Career Navigator — AI Academic Analytics & Guidance SaaS
+# Career Navigator
 
-Career Navigator is an AI-powered academic analytics and career roadmap platform designed to help engineering students bridge the gap between university grades and professional career paths. By analyzing semester-wise performance through a Random Forest Classifier, the system predicts the most suitable career role, saves student progress in a persistent SQLite database, and generates an interactive, phase-wise roadmap for placement preparation.
+Career Navigator turns an engineering student's grades into a landscape. Each skill area is a mountain whose height is the student's average in it, and each career role is a flag. The page draws a trail to the role the results resemble most, shows the six-phase roadmap as camps on a climb, and exports it as a PDF.
 
----
+![The map](docs/screenshots/01-home.png)
 
-## 🎯 Problem Statement
+| Grades raise the land | A role's shape laid over it |
+| --- | --- |
+| ![Grade entry](docs/screenshots/03-grades.png) | ![Role page](docs/screenshots/02-roles.png) |
 
-Engineering students often struggle to translate their academic performance into clear career direction and actionable preparation strategies. Existing guidance systems are generic and do not leverage individual academic data or save multi-semester preparation milestones. 
+| Result | The climb |
+| --- | --- |
+| ![Result](docs/screenshots/04-result.png) | ![Roadmap camps](docs/screenshots/05-road.png) |
 
-This platform solves this by:
-1. Analyzing semester-wise performance across 50+ engineering subjects mapped to 9 core Technical Pillars.
-2. Predicting tailored career roles (e.g. *Generative AI Engineer, Full Stack Web Engineer, DevOps & Platform Engineer, Data Scientist*).
-3. Persisting student profiles, assessment history, and interactive phase-by-phase roadmap task checklists in a database.
+It covers seven branches (CSE, CSE AI-ML, CSE IT, CSE Data Science, ECE, Mechanical, Civil) and 11 roles.
 
----
+## How a result is produced
 
-## 🚀 Key Features
+1. Every subject is assigned to one of nine skill areas by keyword. A lab counts with its theory subject. Electives, projects, seminars and the induction programme are not counted.
+2. A skill area's score is the mean of (grade point x 10) over its subjects.
+3. A random forest compares the nine scores with example profiles. Only roles that fit the student's branch can come back (`ROLES_BY_BRANCH` in `ml_engine/scoring.py`).
 
-- 🎓 **Dynamic Grade Entry**: Interactive UI that adapts to different engineering branches (CSE, AI-ML, ECE, Mechanical, Civil) and academic years.
-- 🧠 **AI-Driven Role Prediction**: Evaluates 50+ subjects and clusters them into 9 core "Technical Pillars" using a tuned Random Forest Classifier.
-- 🗄️ **Persistent Database Layer (SQLite / SQLAlchemy)**: Automatically saves student profiles, past assessments, and customizable roadmap task checklists.
-- 📊 **Skill Proficiency Dashboard**: Visualizes student strengths in Coding, Systems, Math, Hardware, Theory, Science, Design, Mechanical Core, and Civil Core.
-- ✅ **Actionable Interactive Roadmaps**: Generates 6 structured preparation phases (Phases 0–5) with toggleable milestone progress tracking.
-- 📄 **PDF Export**: Students can download their personalized career guide for offline use.
-- 📈 **Institutional Analytics API**: Provides platform-wide trends on student career trajectories and milestone completion rates.
+The map is drawn on a canvas in the browser, with no map or 3D library. Drag it, or use the two buttons, to turn it. Every flag is also reachable as a link in the list under the map.
 
----
+## What the model is, and is not
 
-## 🛠️ Tech Stack
+The model is trained on 14 example profiles written by hand for this project. It has not seen student records or placement data. The result says which example profile your grades resemble. It does not predict hiring, and the roadmaps are fixed text per role.
 
-### Frontend:
-* **React.js** (Functional Components & Hooks)
-* **Axios** (REST API Communication)
-* **jsPDF** (Automated PDF Document Generation)
-* **Vanilla CSS3** (Modern Dark-Themed Glassmorphism UI)
+## Run it locally
 
-### Backend & Machine Learning:
-* **Python 3 & Flask** (REST API Server)
-* **SQLite / SQLCipher & SQLAlchemy 2.0** (`career_navigator.db`)
-* **Scikit-Learn** (Random Forest Classifier)
-* **Pandas & NumPy** (Data Processing & Vector Aggregation)
-* **Flask-CORS** (Cross-Origin Resource Sharing)
+Python 3.10 or newer and Node 22.12 or newer.
 
----
-
-## 📁 Project Structure
-
-```
-Career_Navigator/
-├── frontend/
-│   ├── public/
-│   │   └── index.html
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── GradeForm.js
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.js
-│   │   └── index.css
-│   ├── package.json
-│   └── package-lock.json
-│
-├── backend/
-│   ├── server.js
-│   ├── package.json
-│   └── package-lock.json
-│
-├── ml_engine/
-│   ├── database.py             # SQLAlchemy ORM models & student queries
-│   ├── predict_logic.py        # Flask ML inference & roadmap API server
-│   ├── career_navigator.db     # SQLite database (auto-generated on startup)
-│   ├── model/
-│   │   └── career_model.pkl    # Serialized ML model
-│   └── requirements.txt        # Python dependencies (Flask, SQLAlchemy, Scikit-Learn)
-│
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🗃️ Database Schema & Inspection
-
-The system stores persistent student information in [`career_navigator.db`](file:///c:/Users/saich/OneDrive/Desktop/python/Career_Navigator/ml_engine/career_navigator.db):
-
-### Tables:
-1. `students`: Stores student metadata (`email`, `full_name`, `branch`, `academic_year`).
-2. `career_assessments`: Stores the predicted role, 9-pillar proficiency scores, and entered grades snapshot.
-3. `roadmap_milestones`: Stores 6-phase preparation tasks with checklist completion flags (`is_completed`, `completed_at`).
-
-### How to Inspect Stored Data:
-Run this Python snippet in your terminal:
 ```bash
-python -c "
-import sqlite3, pandas as pd
-conn = sqlite3.connect('ml_engine/career_navigator.db')
-print('=== REGISTERED STUDENTS ===')
-print(pd.read_sql_query('SELECT * FROM students;', conn))
-print('\n=== CAREER ASSESSMENTS ===')
-print(pd.read_sql_query('SELECT id, student_id, predicted_role, created_at FROM career_assessments;', conn))
-print('\n=== ROADMAP TASKS CHECKLIST ===')
-print(pd.read_sql_query('SELECT id, phase_index, phase_title, is_completed FROM roadmap_milestones LIMIT 6;', conn))
-"
+python -m pip install -r ml_engine/requirements.txt
+npm install                      # root: starts both processes together
+npm --prefix Frontend install
+npm run dev                      # API on :5000, page on http://localhost:5173
 ```
-Or open `ml_engine/career_navigator.db` in **DB Browser for SQLite** or **VS Code SQLite Viewer**.
 
----
+To serve everything from one process, as in production:
 
-## 📡 REST API Documentation
+```bash
+npm --prefix Frontend run build
+python ml_engine/predict_logic.py    # http://127.0.0.1:5000
+```
 
-### 1. `POST /predict` — Predict Career Role & Save Roadmap
-* **Request Body**:
+## Deploy
+
+`Dockerfile` builds the page and serves it with the API through gunicorn. `render.yaml` describes it for Render.
+
+```bash
+docker build -t career-navigator .
+docker run -p 5000:5000 -v career-data:/data career-navigator
+```
+
+Settings are environment variables, listed in `.env.example`. Without a persistent disk mounted at `/data`, saved records are lost on every redeploy.
+
+## Checks
+
+```bash
+python -m pip install -r ml_engine/requirements-dev.txt
+ruff check ml_engine
+python -m pytest ml_engine -q
+cd Frontend && npm run lint && npm test && npm run build
+```
+
+`.github/workflows/ci.yml` runs the same steps.
+
+## API
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/roles` | Roles, their branches and phases |
+| `POST /api/predict` | Match a set of grades |
+| `POST /api/areas` | Which skill area each subject belongs to |
+| `GET /healthz` | Health check |
+| `GET /api/student/history?email=` | Stored results. Needs `ADMIN_TOKEN` |
+| `GET /api/analytics` | Counts. Needs `ADMIN_TOKEN` |
+
 ```json
 {
-  "email": "alex@university.edu",
-  "full_name": "Alex Chen",
   "branch": "CSE",
-  "academic_year": "3rd Year",
-  "grades": {
-    "Programming in C": "O",
-    "Data Structures": "A+",
-    "Operating Systems": "A"
-  }
-}
-```
-* **Response**:
-```json
-{
-  "assessment_id": 1,
-  "email": "alex@university.edu",
-  "prediction": "Full Stack Web Engineer (MERN/Next.js)",
-  "pillar_stats": {
-    "coding": 95.0,
-    "math": 80.0,
-    "systems": 85.0
-  },
-  "roadmap": [
-    "Phase 0: Web Fundamentals & Version Control...",
-    "Phase 1: Advanced Frontend Mastery..."
-  ]
+  "academic_year": "Year 3, Semester 1",
+  "email": "optional@example.com",
+  "grades": { "Data Structures": "9", "Operating Systems": "8" }
 }
 ```
 
-### 2. `GET /api/student/history?email=alex@university.edu`
-Fetches a student's past career evaluations and milestone task checklist statuses across sessions.
+Grades are 0 to 10, or O, A+, A, B+, B, C, P, F. The two admin routes answer 404 until `ADMIN_TOKEN` is set, then need `Authorization: Bearer <token>`. Predictions are limited to 30 a minute per visitor.
 
-### 3. `POST /api/student/milestone/toggle`
-* **Request Body**:
-```json
-{
-  "milestone_id": 1,
-  "is_completed": true
-}
+## Data
+
+A record is stored only when the student gives an email address. It goes to SQLite (`DATABASE_PATH`), which is not encrypted. Milestone ticks and the grade draft stay in the student's browser.
+
+## Layout
+
 ```
-
-### 4. `GET /api/analytics`
-Returns aggregate career trends across all students (most predicted roles, branch statistics, overall milestone completion rate).
-
----
-
-## ⚙️ Installation & Setup
-
-### 1. ML Engine & Backend Setup
-```bash
-cd ml_engine
-pip install -r requirements.txt
-python predict_logic.py
+Frontend/src/
+  views/        Home, Assess (grades), Road (result), Role
+  components/   the map and the climb
+  map/          terrain maths and canvas drawing
+  lib/          API calls, grade handling, progress, PDF
+  data/         subjects per branch and semester
+ml_engine/
+  api.py        Flask app and security headers
+  scoring.py    subject classification and the model
+  roadmaps.py   role summaries and phases
+  database.py   stored assessments
 ```
-
-### 2. Frontend Setup
-```bash
-cd ../frontend
-npm install
-npm run dev
-```
-
----
-
-## 🖼️ Interface Screenshots
-
-![Specialization and Semester Selection Interface](<Specialization and Semester Selection Interface-fig-1.png>)
-![Core Subject Grade Entry Interface](<Core Subject Grade Entry Interface-fig-2.png>)
-![Practical Laboratory Grade Entry Form ](<Practical Laboratory Grade Entry Form -fig-3.png>)
-![Additional Laboratory and Workshop Entry](<Additional Laboratory and Workshop Entry-fig-4.png>)
-![Final Transcript Submission and API Trigger ](<Final Transcript Submission and API Trigger -fig-5.png>)
-![AI-Predicted Career Role and Skill Proficiency Dashboard](<AI-Predicted Career Role and Skill Proficiency Dashboard-fig-6.png>)
-![Actionable Phase-Wise Career Guidance Roadmap (Phases 0-2)](<Actionable Phase-Wise Career Guidance Roadmap (Phases 0-2)-fig-7.png>)
-![Advanced Roadmap Milestones and PDF Export Interface](<Advanced Roadmap Milestones and PDF Export Interface-fig-8.png>)
-
----
-
-## 👨‍💻 Author
-
-Developed by **Sai Charan** — AI & EdTech Systems Engineering.

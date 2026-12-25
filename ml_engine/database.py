@@ -1,27 +1,30 @@
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict,Any,List,Optional
-from sqlalchemy import create_engine,Column,Integer,Float,String,Boolean,DateTime,JSON,ForeignKey,func
-from sqlalchemy.orm import declarative_base,sessionmaker,relationship,scoped_session
+from sqlalchemy import create_engine,Integer,Float,String,Boolean,DateTime,JSON,ForeignKey,func
+from sqlalchemy.orm import declarative_base,sessionmaker,relationship,scoped_session,Mapped,mapped_column
 
-BASE_DIR=os.path.dirname(os.path.abspath(__file__))
-DB_PATH=os.path.join(BASE_DIR,"career_navigator.db")
-DATABASE_URI=f"sqlite:///{DB_PATH}"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.getenv("DATABASE_PATH") or os.path.join(BASE_DIR, "career_navigator.db")
 
-engine=create_engine(DATABASE_URI,connect_args={"check_same_thread": False})
-SessionLocal=scoped_session(sessionmaker(autocommit=False,autoflush=False,bind=engine))
-Base=declarative_base()
+engine = create_engine(f"sqlite:///{DB_PATH}", connect_args={"check_same_thread": False})
+SessionLocal = scoped_session(sessionmaker(autocommit=False, autoflush=False, bind=engine))
+Base = declarative_base()
+
+
+def utcnow():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class Student(Base):
     __tablename__="students"
 
-    id=Column(Integer,primary_key=True,autoincrement=True)
-    full_name=Column(String(100),default="Student")
-    email=Column(String(120),unique=True,index=True,nullable=False)
-    branch=Column(String(50),default="CSE")
-    academic_year=Column(String(20),default="3rd Year")
-    created_at=Column(DateTime,default=datetime.utcnow)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    full_name: Mapped[Optional[str]] = mapped_column(String(100), default="Student")
+    email: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
+    branch: Mapped[Optional[str]] = mapped_column(String(50), default="CSE")
+    academic_year: Mapped[Optional[str]] = mapped_column(String(20), default="3rd Year")
+    created_at: Mapped[Optional[datetime]] = mapped_column(DateTime, default=utcnow)
 
     assessments=relationship("CareerAssessment",back_populates="student",cascade="all,delete-orphan")
 
@@ -29,12 +32,12 @@ class Student(Base):
 class CareerAssessment(Base):
     __tablename__="career_assessments"
 
-    id=Column(Integer,primary_key=True, autoincrement=True)
-    student_id = Column(Integer, ForeignKey("students.id"), nullable=False)
-    predicted_role = Column(String(100), nullable=False)
-    pillar_stats = Column(JSON, default=dict)
-    grades_snapshot = Column(JSON, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    student_id: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"), nullable=False)
+    predicted_role: Mapped[str] = mapped_column(String(100), nullable=False)
+    pillar_stats: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, default=dict)
+    grades_snapshot: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[Optional[datetime]] = mapped_column(DateTime, default=utcnow)
 
     student = relationship("Student", back_populates="assessments")
     milestones = relationship("RoadmapMilestone", back_populates="assessment", cascade="all, delete-orphan")
@@ -43,20 +46,19 @@ class CareerAssessment(Base):
 class RoadmapMilestone(Base):
     __tablename__ = "roadmap_milestones"
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    assessment_id = Column(Integer, ForeignKey("career_assessments.id"), nullable=False)
-    phase_index = Column(Integer, nullable=False)
-    phase_title = Column(String(150), nullable=False)
-    milestone_content = Column(String(500), nullable=False)
-    is_completed = Column(Boolean, default=False)
-    completed_at = Column(DateTime, nullable=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    assessment_id: Mapped[int] = mapped_column(Integer, ForeignKey("career_assessments.id"), nullable=False)
+    phase_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    phase_title: Mapped[str] = mapped_column(String(150), nullable=False)
+    milestone_content: Mapped[str] = mapped_column(String(500), nullable=False)
+    is_completed: Mapped[Optional[bool]] = mapped_column(Boolean, default=False)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
     assessment = relationship("CareerAssessment", back_populates="milestones")
 
 
 def init_db():
     Base.metadata.create_all(bind=engine)
-    print(f"[OK] Career Navigator database initialized at: {DB_PATH}")
 
 
 def save_student_assessment(
@@ -169,7 +171,7 @@ def toggle_roadmap_milestone(milestone_id: int, is_completed: bool) -> bool:
             return False
 
         milestone.is_completed = is_completed
-        milestone.completed_at = datetime.utcnow() if is_completed else None
+        milestone.completed_at = utcnow() if is_completed else None
         session.commit()
         return True
     except Exception as e:

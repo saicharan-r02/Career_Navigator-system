@@ -2,24 +2,24 @@
   "name": "career_navigator",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "scripts":{
-  "start-backend": "python ./ml_engine/predict_logic.py",
-  "start-frontend": "cd Frontend && npm start",
-  "dev": "concurrently \"npm run start-backend\" \"npm run start-frontend\""
-},
-  "repository":{
+  "scripts": {
+    "api": "python ml_engine/predict_logic.py",
+    "web": "npm --prefix Frontend run dev",
+    "dev": "concurrently \"npm run api\" \"npm run web\""
+  },
+  "repository": {
     "type": "git",
     "url": "git+https://github.com/saicharan-o/Career_Navigator-python.git"
   },
-  "keywords":[],
+  "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "bugs":{
+  "bugs": {
     "url": "https://github.com/saicharan-o/Career_Navigator-python/issues"
   },
   "homepage": "https://github.com/saicharan-o/Career_Navigator-python#readme",
-  "devDependencies":{
+  "devDependencies": {
     "concurrently": "^9.2.1"
-  }}
+  }
+}

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: career-navigator
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUSTED_PROXIES
+        value: "1"
+      - key: ADMIN_TOKEN
+        sync: false
