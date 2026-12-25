@@ -1,11 +1,16 @@
 import os
 from datetime import datetime, timezone
 from typing import Dict,Any,List,Optional
-from sqlalchemy import create_engine,Integer,Float,String,Boolean,DateTime,JSON,ForeignKey,func
+from sqlalchemy import Column,create_engine,Integer,Float,String,Boolean,DateTime,JSON,ForeignKey,func
 from sqlalchemy.orm import declarative_base,sessionmaker,relationship,scoped_session,Mapped,mapped_column
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.getenv("DATABASE_PATH") or os.path.join(BASE_DIR, "career_navigator.db")
+DATABASE_URI = os.getenv("DATABASE_URI") or f"sqlite:///{DB_PATH}"
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
 engine=create_engine(DATABASE_URI,connect_args={"check_same_thread": False})
 SessionLocal=scoped_session(sessionmaker(autocommit=False,autoflush=False,bind=engine))
@@ -27,12 +32,12 @@ class Student(Base):
 class CareerAssessment(Base):
     __tablename__="career_assessments"
 
-    id=Column(Integer,primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     student_id = Column(Integer, ForeignKey("students.id"), nullable=False)
     predicted_role = Column(String(100), nullable=False)
     pillar_stats = Column(JSON, default=dict)
     grades_snapshot = Column(JSON, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     student = relationship("Student", back_populates="assessments")
     milestones = relationship("RoadmapMilestone", back_populates="assessment", cascade="all, delete-orphan")
