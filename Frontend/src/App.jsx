@@ -41,7 +41,7 @@ export default function App() {
   useEffect(() => save('done', done), [done])
 
   const onResult = (next) => {
-    // Reset milestone ticks when the predicted role changes.
+    // Reset progress when the prediction changes.
     if (next.result.prediction !== saved?.result.prediction) setDone({})
     setSaved(next)
     window.location.hash = '#/road'
