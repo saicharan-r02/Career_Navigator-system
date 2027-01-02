@@ -1,6 +1,3 @@
-// Subject lists per branch and the semesters completed at each year/semester point.
-// Data moved out of App.jsx unchanged.
-
 export const YEAR_SEMESTER_MAP = {
   "1-1": [], 
   "1-2": ["Sem 1"],
