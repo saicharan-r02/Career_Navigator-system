@@ -103,7 +103,7 @@ def create_app(config=None):
 
     app = Flask(__name__, static_folder=None)
     app.config.update(settings, MAX_CONTENT_LENGTH=64 * 1024)
-    # Trust forwarded client IPs; otherwise every visitor shares one rate-limit bucket.
+    # Use proxy IPs to keep rate limits per visitor.
     if settings["TRUSTED_PROXIES"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=settings["TRUSTED_PROXIES"])
     origins = [o.strip() for o in settings["ALLOWED_ORIGINS"].split(",") if o.strip()]
@@ -112,7 +112,7 @@ def create_app(config=None):
     database.init_db()
 
     def require_admin():
-        """Keep stored-record routes private unless configured."""
+        """Require an admin token for stored-record routes."""
         token = app.config["ADMIN_TOKEN"]
         if not token:
             return fail("Not found", 404)
@@ -164,7 +164,7 @@ def create_app(config=None):
         return jsonify({"areas": {s: classify_subject(s, branch) for s in subjects}})
 
     @app.post("/api/predict")
-    @app.post("/predict")  # Keep the original route as an alias.
+    @app.post("/predict")
     def predict():
         if not limiter.allow(request.remote_addr or "unknown"):
             response = jsonify({"error": "Too many requests. Try again in a minute."})
@@ -177,7 +177,7 @@ def create_app(config=None):
         result = predict_career(data)
         if "error" in result:
             return jsonify(result), 400
-        # Store assessment data only when the student opts in with an email.
+        # Only save when the student opts in by email.
         if data["email"]:
             try:
                 database.save_student_assessment(
