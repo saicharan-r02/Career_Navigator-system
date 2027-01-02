@@ -66,7 +66,6 @@ def classify_subject(name, branch=None):
     return best
 
 
-# Hand-written example profiles used to train the matcher.
 TRAINING = {
     'coding':          [95, 85, 40, 30, 60, 50, 80, 20, 15, 10, 90, 45, 30, 95],
     'math':            [90, 80, 50, 40, 95, 60, 60, 75, 85, 70, 60, 50, 40, 95],
