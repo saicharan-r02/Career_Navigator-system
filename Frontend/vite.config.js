@@ -7,7 +7,7 @@ const API = 'http://127.0.0.1:5000'
 const waitForApi = () => ({
   name: 'wait-for-api',
   async configureServer() {
-    if (process.env.VITEST || process.env.VERCEL) return // Tests and Vercel do not run the local API.
+    if (process.env.VITEST || process.env.VERCEL) return
     for (let tries = 0; tries < 60; tries++) {
       try {
         await fetch(`${API}/healthz`)
