@@ -176,7 +176,6 @@ export class MapCanvas {
     }
     const at = (i, j) => points[j * (N + 1) + i]
 
-    // Draw the sea first and clip land cells at its waterline.
     ctx.fillStyle = 'rgb(172,212,220)'
     ctx.beginPath()
     ctx.ellipse(view.cx, view.cy, view.scale * 0.99, view.scale * 0.99 * 0.56, 0, 0, Math.PI * 2)
@@ -347,7 +346,6 @@ export class MapCanvas {
     }
   }
 
-  /** Draw labels last to keep them visible. */
   drawNames() {
     for (const hit of this.hits) {
       if (hit.slug === this.data.focus) this.tag(hit.name, ...hit.tip, true)
